@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Do you like me?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#4f46e5;
+      --card:#0b1220;
+      --accent:#ff5c8a;
+      --yes:#22c55e;
+      --no:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      background:radial-gradient(1200px 600px at 10% 20%, rgba(79,70,229,0.18), transparent),
+                 radial-gradient(900px 500px at 90% 80%, rgba(255,92,138,0.12), transparent),
+                 linear-gradient(180deg,var(--bg1), #0b1220);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+    }
+    .stage{
+      width:min(920px,94%);
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border-radius:18px;padding:36px;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(2,6,23,0.55);
+    }
+    header{display:flex;align-items:center;gap:18px}
+    .logo{
+      width:64px;height:64px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#7c3aed);font-weight:800;color:white;font-size:26px;box-shadow:0 8px 30px rgba(124,58,237,0.18)
+    }
+    h1{margin:0;font-size:32px;letter-spacing:-0.6px}
+    p.lead{margin:8px 0 20px;color:rgba(230,238,248,0.85)}
+    .play-area{position:relative;height:420px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+    .question{font-size:28px;font-weight:700;margin-bottom:22px;text-align:center}
+    .buttons{position:relative;display:flex;gap:18px;align-items:center}
+    .btn{padding:14px 28px;border-radius:999px;border:0;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 8px 20px rgba(2,6,23,0.45);transform:translateZ(0);transition:transform 220ms cubic-bezier(.2,.9,.3,1),box-shadow 220ms}
+    .btn:active{transform:translateY(2px)}
+    .btn-yes{background:linear-gradient(90deg,#34d399,#10b981);color:#042a1b}
+    .btn-yes:hover{transform:scale(1.06)}
+    .btn-no{position:absolute;background:linear-gradient(90deg,#fb7185,#ef4444);color:#2b0505}
+    .hint{margin-top:16px;color:rgba(230,238,248,0.6);font-size:14px}
+    footer{position:absolute;right:16px;bottom:12px;font-size:12px;color:rgba(230,238,248,0.45)}
+    .pulse{animation:pulse 700ms ease-in-out}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+    .heart{
+      position:fixed;left:50%;top:50%;width:18px;height:18px;pointer-events:none;transform:translate(-50%,-50%) scale(0);display:inline-block;
+      background:linear-gradient(135deg,#ff5c8a,#ff8abf);clip-path:path('M10 3C8 0 3 0 1 3  -2 7 4 11 10 16 16 11 22 7 19 3 17 0 12 0 10 3Z');
+    }
+    .heart::before,.heart::after{content:'';position:absolute;width:100%;height:100%;background:inherit;border-radius:50%;}
+    .heart::before{transform:translate(-40%,-40%)}
+    .heart::after{transform:translate(40%,-40%)}
+    @keyframes floatUp{
+      0%{opacity:1;transform:translateY(0) scale(0.9)}
+      100%{opacity:0;transform:translateY(-180px) scale(1.6)}
+    }
+    @media (max-width:520px){.play-area{height:360px}.question{font-size:22px}}
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <header>
+      <div class="logo">❤</div>
+      <div>
+        <h1>Are you a gandu?</h1>
+        <p class="lead">One honest click. Try your luck — but watch the 'No'!</p>
+      </div>
+    </header>
+    <div class="play-area" id="play">
+      <div class="question">Be brave — pick one</div>
+      <div class="buttons" id="btns">
+        <button class="btn btn-yes" id="yes">Yes</button>
+        <button class="btn btn-no" id="no">No</button>
+      </div>
+      <div class="hint">No keeps dodging — you can only catch Yes</div>
+    </div>
+    <footer>Made with ❤ — playful vibes</footer>
+  </div>
+  <script>
+    const stage = document.getElementById('stage');
+    const play = document.getElementById('play');
+    const yes = document.getElementById('yes');
+    const no = document.getElementById('no');
+    function placeNoRandom(){
+      const pad = 12;
+      const areaRect = play.getBoundingClientRect();
+      const btnRect = no.getBoundingClientRect();
+      const yesRect = yes.getBoundingClientRect();
+      const maxX = Math.max(0, areaRect.width - btnRect.width - pad);
+      const maxY = Math.max(0, areaRect.height - btnRect.height - pad);
+      let x, y, tries = 0;
+      do{
+        x = Math.floor(Math.random() * maxX) + pad;
+        y = Math.floor(Math.random() * maxY) + pad;
+        tries++;
+        const futureRect = {left: areaRect.left + x, top: areaRect.top + y, right: areaRect.left + x + btnRect.width, bottom: areaRect.top + y + btnRect.height};
+        const overlapX = !(futureRect.right < yesRect.left || futureRect.left > yesRect.right);
+        const overlapY = !(futureRect.bottom < yesRect.top || futureRect.top > yesRect.bottom);
+        if(!(overlapX && overlapY)) break;
+      }while(tries < 10);
+      no.style.transition = 'transform 120ms ease-out';
+      no.style.transform = translate(${x}px, ${y}px);
+    }
+    function startDodging(){
+      placeNoRandom();
+      const interval = setInterval(placeNoRandom, 420);
+      window.addEventListener('resize', ()=>{placeNoRandom()});
+      no.addEventListener('mouseenter', ()=>{placeNoRandom()});
+      no.addEventListener('click', (e)=>{e.preventDefault(); placeNoRandom();});
+    }
+    yes.addEventListener('click', (e)=>{
+      burstHearts(28);
+      stage.classList.add('pulse');
+      setTimeout(()=>stage.classList.remove('pulse'),700);
+    });
+    function burstHearts(amount){
+      for(let i=0;i<amount;i++){
+        createHeart(i, amount);
+      }
+    }
+    function createHeart(i, total){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const size = Math.random() * 22 + 14;
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+      const rect = yes.getBoundingClientRect();
+      const x = rect.left + rect.width/2 + (Math.random()*160 - 80);
+      const y = rect.top + rect.height/2 + (Math.random()*60 - 30);
+      h.style.left = x + 'px';
+      h.style.top = y + 'px';
+      const hue = 320 + Math.random()*40;
+      h.style.background = linear-gradient(135deg,hsl(${hue} 92% 60%), hsl(${hue+20} 85% 70%));
+      h.style.zIndex = 9999;
+      h.style.pointerEvents = 'none';
+      const delay = Math.random()*300;
+      h.style.transition = 'transform 120ms linear';
+      document.body.appendChild(h);
+      requestAnimationFrame(()=>{
+        h.style.transform = translateY(-${150 + Math.random()*100}px) scale(${1 + Math.random()*0.6});
+        h.style.opacity = '1';
+        h.style.transition = transform ${900 + Math.random()*800}ms cubic-bezier(.2,.9,.3,1), opacity ${900 + Math.random()*800}ms linear;
+      });
+      setTimeout(()=>{h.style.opacity=0}, 700 + Math.random()*900);
+      setTimeout(()=>{h.remove()}, 1900 + Math.random()*1400);
+    }
+    startDodging();
+  </script>
+</body>
+</html>
